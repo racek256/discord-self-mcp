@@ -1,0 +1,35 @@
+import { getClient } from '../discord.js';
+import { serializeUser } from '../format.js';
+import { snowflake, safely } from '../util.js';
+export function registerUserTools(server) {
+    server.registerTool('discord_get_user', {
+        description: 'Look up a user by id.',
+        inputSchema: { userId: snowflake },
+    }, async ({ userId }) => safely(async () => {
+        const client = await getClient();
+        const user = client.users.cache.get(userId) ?? (await client.users.fetch(userId));
+        return {
+            ...serializeUser(user),
+            avatarUrl: user.displayAvatarURL?.() ?? null,
+            bannerUrl: user.bannerURL?.() ?? null,
+        };
+    }));
+    server.registerTool('discord_user_profile', {
+        description: 'Fetch a user profile (bio, pronouns, mutual servers) as returned by Discord.',
+        inputSchema: { userId: snowflake },
+    }, async ({ userId }) => safely(async () => {
+        const client = await getClient();
+        const me = client.user;
+        const raw = await me.fetchProfile(userId);
+        const profileUser = raw.user;
+        const mutuals = raw.mutual_guilds;
+        return {
+            userId,
+            bio: profileUser?.bio ?? null,
+            pronouns: profileUser?.pronouns ?? null,
+            accentColor: profileUser?.accent_color ?? null,
+            mutualGuilds: mutuals ?? null,
+        };
+    }));
+}
+//# sourceMappingURL=users.js.map
