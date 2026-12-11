@@ -1,4 +1,4 @@
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from 'zod';
 import { getAccount, getClient, requireWrites } from '../discord.js';
 import { serializeUser } from '../format.js';
@@ -20,7 +20,7 @@ export function registerAccountTools(server: McpServer): void {
     'discord_whoami',
     {
       description: 'Details of the logged-in account: id, username, tag, email availability, guild count.',
-      inputSchema: {},
+      inputSchema: z.object({}),
     },
     async () =>
       safely(async () => {
@@ -52,7 +52,7 @@ export function registerAccountTools(server: McpServer): void {
     'discord_account_profile',
     {
       description: 'Public profile fields of the logged-in account.',
-      inputSchema: {},
+      inputSchema: z.object({}),
     },
     async () =>
       safely(async () => {
@@ -80,7 +80,7 @@ export function registerAccountTools(server: McpServer): void {
     'discord_list_friends',
     {
       description: 'List friends of the account, with nicknames when set.',
-      inputSchema: {},
+      inputSchema: z.object({}),
     },
     async () =>
       safely(async () => {
@@ -101,7 +101,7 @@ export function registerAccountTools(server: McpServer): void {
     'discord_list_blocked',
     {
       description: 'List blocked users.',
-      inputSchema: {},
+      inputSchema: z.object({}),
     },
     async () =>
       safely(async () => {
@@ -118,7 +118,7 @@ export function registerAccountTools(server: McpServer): void {
     'discord_list_friend_requests',
     {
       description: 'List incoming and outgoing friend requests. Sending and accepting them needs a captcha and is not exposed.',
-      inputSchema: {},
+      inputSchema: z.object({}),
     },
     async () =>
       safely(async () => {
@@ -138,16 +138,16 @@ export function registerAccountTools(server: McpServer): void {
     'discord_set_status',
     {
       description: 'Set presence status, activity and custom status. Use discord_clear_status to reset.',
-      inputSchema: {
-        status: z.enum(statuses).optional().describe('Presence status'),
-        activity: z.string().max(128).optional().describe('Activity name, for example "in Minecraft"'),
-        activityType: z
-          .enum(['Playing', 'Streaming', 'Listening', 'Watching', 'Competing'])
-          .default('Playing')
-          .describe('Activity verb'),
-        url: z.string().url().optional().describe('Stream URL, required for Streaming activity'),
-        afk: z.boolean().optional(),
-      },
+      inputSchema: z.object({
+              status: z.enum(statuses).optional().describe('Presence status'),
+              activity: z.string().max(128).optional().describe('Activity name, for example "in Minecraft"'),
+              activityType: z
+                .enum(['Playing', 'Streaming', 'Listening', 'Watching', 'Competing'])
+                .default('Playing')
+                .describe('Activity verb'),
+              url: z.string().url().optional().describe('Stream URL, required for Streaming activity'),
+              afk: z.boolean().optional(),
+            }),
     },
     async ({ status, activity, activityType, url, afk }) =>
       safely(async () => {
@@ -172,11 +172,11 @@ export function registerAccountTools(server: McpServer): void {
     'discord_set_custom_status',
     {
       description: 'Set the custom status text and optional emoji.',
-      inputSchema: {
-        text: z.string().max(128).describe('Status text, empty string clears it'),
-        emoji: z.string().max(64).optional().describe('Unicode emoji or name:id for a custom emoji'),
-        expiresInMinutes: z.number().int().min(1).max(43_200).optional(),
-      },
+      inputSchema: z.object({
+              text: z.string().max(128).describe('Status text, empty string clears it'),
+              emoji: z.string().max(64).optional().describe('Unicode emoji or name:id for a custom emoji'),
+              expiresInMinutes: z.number().int().min(1).max(43_200).optional(),
+            }),
     },
     async ({ text, emoji, expiresInMinutes }) =>
       safely(async () => {
@@ -196,7 +196,7 @@ export function registerAccountTools(server: McpServer): void {
     'discord_clear_status',
     {
       description: 'Clear activity and presence back to online.',
-      inputSchema: {},
+      inputSchema: z.object({}),
     },
     async () =>
       safely(async () => {
@@ -211,7 +211,7 @@ export function registerAccountTools(server: McpServer): void {
     'discord_set_about_me',
     {
       description: 'Set the account bio. Empty string clears it.',
-      inputSchema: { bio: z.string().max(190) },
+      inputSchema: z.object({ bio: z.string().max(190) }),
     },
     async ({ bio }) =>
       safely(async () => {
@@ -226,7 +226,7 @@ export function registerAccountTools(server: McpServer): void {
     'discord_set_global_name',
     {
       description: 'Set the display name (global name).',
-      inputSchema: { name: z.string().min(1).max(32) },
+      inputSchema: z.object({ name: z.string().min(1).max(32) }),
     },
     async ({ name }) =>
       safely(async () => {
@@ -241,7 +241,7 @@ export function registerAccountTools(server: McpServer): void {
     'discord_set_pronouns',
     {
       description: 'Set profile pronouns. Empty string clears them.',
-      inputSchema: { pronouns: z.string().max(40) },
+      inputSchema: z.object({ pronouns: z.string().max(40) }),
     },
     async ({ pronouns }) =>
       safely(async () => {
@@ -258,7 +258,7 @@ export function registerAccountTools(server: McpServer): void {
     'discord_set_avatar',
     {
       description: 'Set the account avatar from an image URL or data URI.',
-      inputSchema: { url: z.string().min(1).describe('https URL or data: URI of the image') },
+      inputSchema: z.object({ url: z.string().min(1).describe('https URL or data: URI of the image') }),
     },
     async ({ url }) =>
       safely(async () => {
@@ -273,7 +273,7 @@ export function registerAccountTools(server: McpServer): void {
     'discord_set_banner',
     {
       description: 'Set the account banner from an image URL or data URI. Empty string clears it.',
-      inputSchema: { url: z.string().describe('https URL, data: URI, or empty string to clear') },
+      inputSchema: z.object({ url: z.string().describe('https URL, data: URI, or empty string to clear') }),
     },
     async ({ url }) =>
       safely(async () => {
@@ -290,7 +290,7 @@ export function registerAccountTools(server: McpServer): void {
     'discord_set_accent_color',
     {
       description: 'Set the profile accent color.',
-      inputSchema: { color: color.optional().describe('0xRRGGBB or #RRGGBB; omit to clear') },
+      inputSchema: z.object({ color: color.optional().describe('0xRRGGBB or #RRGGBB; omit to clear') }),
     },
     async ({ color: input }) =>
       safely(async () => {

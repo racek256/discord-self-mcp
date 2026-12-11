@@ -6,11 +6,11 @@ const archiveDurations = [60, 1440, 4320, 10080];
 export function registerThreadTools(server) {
     server.registerTool('discord_list_threads', {
         description: 'List active or archived threads of a channel.',
-        inputSchema: {
+        inputSchema: z.object({
             channelId: snowflake,
             archived: z.boolean().default(false),
             limit: z.number().int().min(1).max(100).default(50),
-        },
+        }),
     }, async ({ channelId, archived, limit }) => safely(async () => {
         const channel = await resolveChannel(channelId);
         if (!channel.threads)
@@ -23,7 +23,7 @@ export function registerThreadTools(server) {
     }));
     server.registerTool('discord_create_thread', {
         description: 'Create a public or private thread in a text channel. Requires Create Public Threads or Create Private Threads.',
-        inputSchema: {
+        inputSchema: z.object({
             channelId: snowflake,
             name: z.string().min(1).max(100),
             private: z.boolean().default(false),
@@ -33,7 +33,7 @@ export function registerThreadTools(server) {
                 .describe('Thread auto archive duration'),
             messageId: snowflake.optional().describe('Start the thread from this message'),
             reason: z.string().max(512).optional(),
-        },
+        }),
     }, async ({ channelId, name, private: isPrivate, autoArchiveMinutes, messageId, reason }) => safely(async () => {
         requireWrites();
         if (!archiveDurations.includes(autoArchiveMinutes)) {
@@ -53,7 +53,7 @@ export function registerThreadTools(server) {
     }));
     server.registerTool('discord_join_thread', {
         description: 'Join a thread.',
-        inputSchema: { threadId: snowflake },
+        inputSchema: z.object({ threadId: snowflake }),
     }, async ({ threadId }) => safely(async () => {
         requireWrites();
         const thread = await resolveChannel(threadId);
@@ -64,7 +64,7 @@ export function registerThreadTools(server) {
     }));
     server.registerTool('discord_leave_thread', {
         description: 'Leave a thread.',
-        inputSchema: { threadId: snowflake },
+        inputSchema: z.object({ threadId: snowflake }),
     }, async ({ threadId }) => safely(async () => {
         requireWrites();
         const thread = await resolveChannel(threadId);
@@ -75,12 +75,12 @@ export function registerThreadTools(server) {
     }));
     server.registerTool('discord_archive_thread', {
         description: 'Archive or unarchive a thread. Requires Manage Threads.',
-        inputSchema: {
+        inputSchema: z.object({
             threadId: snowflake,
             archived: z.boolean().default(true),
             locked: z.boolean().optional().describe('Also lock or unlock the thread'),
             reason: z.string().max(512).optional(),
-        },
+        }),
     }, async ({ threadId, archived, locked, reason }) => safely(async () => {
         requireWrites();
         const thread = await resolveChannel(threadId);

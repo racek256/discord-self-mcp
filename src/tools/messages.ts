@@ -1,5 +1,5 @@
 import type { Message } from '@discord-selfbot/core';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from 'zod';
 import {
   fetchMessage,
@@ -23,13 +23,13 @@ export function registerMessageTools(server: McpServer): void {
     'discord_read_messages',
     {
       description: 'Fetch recent messages from a channel or existing DM, newest first.',
-      inputSchema: {
-        channelId: snowflake,
-        limit: z.number().int().min(1).max(100).default(25),
-        before: snowflake.optional().describe('Only messages older than this message id'),
-        after: snowflake.optional().describe('Only messages newer than this message id'),
-        around: snowflake.optional().describe('Messages around this message id'),
-      },
+      inputSchema: z.object({
+              channelId: snowflake,
+              limit: z.number().int().min(1).max(100).default(25),
+              before: snowflake.optional().describe('Only messages older than this message id'),
+              after: snowflake.optional().describe('Only messages newer than this message id'),
+              around: snowflake.optional().describe('Messages around this message id'),
+            }),
     },
     async ({ channelId, limit, before, after, around }) =>
       safely(async () => {
@@ -51,7 +51,7 @@ export function registerMessageTools(server: McpServer): void {
     'discord_get_message',
     {
       description: 'Fetch one message by id.',
-      inputSchema: { channelId: snowflake, messageId: snowflake },
+      inputSchema: z.object({ channelId: snowflake, messageId: snowflake }),
     },
     async ({ channelId, messageId }) =>
       safely(async () => {
@@ -64,13 +64,13 @@ export function registerMessageTools(server: McpServer): void {
     'discord_search_messages',
     {
       description: 'Search messages in a channel by text, optionally from one author.',
-      inputSchema: {
-        channelId: snowflake,
-        content: z.string().min(1).describe('Text to search for'),
-        limit: z.number().int().min(1).max(25).default(10),
-        offset: z.number().int().min(0).max(5000).default(0),
-        authorId: snowflake.optional(),
-      },
+      inputSchema: z.object({
+              channelId: snowflake,
+              content: z.string().min(1).describe('Text to search for'),
+              limit: z.number().int().min(1).max(25).default(10),
+              offset: z.number().int().min(0).max(5000).default(0),
+              authorId: snowflake.optional(),
+            }),
     },
     async ({ channelId, content, limit, offset, authorId }) =>
       safely(async () => {
@@ -98,12 +98,12 @@ export function registerMessageTools(server: McpServer): void {
     {
       description:
         'Send a message to a channel or an existing DM. Replying needs only replyToId. Sending to a DM user who is not already in the DM list needs a captcha and is not supported.',
-      inputSchema: {
-        channelId: snowflake,
-        content: z.string().min(1).max(4000),
-        replyToId: snowflake.optional(),
-        tts: z.boolean().optional(),
-      },
+      inputSchema: z.object({
+              channelId: snowflake,
+              content: z.string().min(1).max(4000),
+              replyToId: snowflake.optional(),
+              tts: z.boolean().optional(),
+            }),
     },
     async ({ channelId, content, replyToId, tts }) =>
       safely(async () => {
@@ -122,11 +122,11 @@ export function registerMessageTools(server: McpServer): void {
     'discord_edit_message',
     {
       description: 'Edit a message the account sent.',
-      inputSchema: {
-        channelId: snowflake,
-        messageId: snowflake,
-        content: z.string().max(4000),
-      },
+      inputSchema: z.object({
+              channelId: snowflake,
+              messageId: snowflake,
+              content: z.string().max(4000),
+            }),
     },
     async ({ channelId, messageId, content }) =>
       safely(async () => {
@@ -142,11 +142,11 @@ export function registerMessageTools(server: McpServer): void {
     'discord_delete_message',
     {
       description: 'Permanently delete a message. Requires confirm: true.',
-      inputSchema: {
-        channelId: snowflake,
-        messageId: snowflake,
-        confirm: z.literal(true).describe('Must be true. Deletion cannot be undone.'),
-      },
+      inputSchema: z.object({
+              channelId: snowflake,
+              messageId: snowflake,
+              confirm: z.literal(true).describe('Must be true. Deletion cannot be undone.'),
+            }),
     },
     async ({ channelId, messageId }) =>
       safely(async () => {
@@ -162,7 +162,7 @@ export function registerMessageTools(server: McpServer): void {
     'discord_list_pins',
     {
       description: 'List pinned messages in a channel.',
-      inputSchema: { channelId: snowflake },
+      inputSchema: z.object({ channelId: snowflake }),
     },
     async ({ channelId }) =>
       safely(async () => {
@@ -178,7 +178,7 @@ export function registerMessageTools(server: McpServer): void {
     'discord_pin_message',
     {
       description: 'Pin a message. Requires Manage Messages.',
-      inputSchema: { channelId: snowflake, messageId: snowflake },
+      inputSchema: z.object({ channelId: snowflake, messageId: snowflake }),
     },
     async ({ channelId, messageId }) =>
       safely(async () => {
@@ -194,7 +194,7 @@ export function registerMessageTools(server: McpServer): void {
     'discord_unpin_message',
     {
       description: 'Unpin a message. Requires Manage Messages.',
-      inputSchema: { channelId: snowflake, messageId: snowflake },
+      inputSchema: z.object({ channelId: snowflake, messageId: snowflake }),
     },
     async ({ channelId, messageId }) =>
       safely(async () => {
@@ -210,11 +210,11 @@ export function registerMessageTools(server: McpServer): void {
     'discord_react',
     {
       description: 'React to a message with a unicode emoji or name:id custom emoji.',
-      inputSchema: {
-        channelId: snowflake,
-        messageId: snowflake,
-        emoji: z.string().min(1).max(128),
-      },
+      inputSchema: z.object({
+              channelId: snowflake,
+              messageId: snowflake,
+              emoji: z.string().min(1).max(128),
+            }),
     },
     async ({ channelId, messageId, emoji }) =>
       safely(async () => {
@@ -230,11 +230,11 @@ export function registerMessageTools(server: McpServer): void {
     'discord_remove_reaction',
     {
       description: 'Remove one of the account\'s reactions from a message.',
-      inputSchema: {
-        channelId: snowflake,
-        messageId: snowflake,
-        emoji: z.string().min(1).max(128),
-      },
+      inputSchema: z.object({
+              channelId: snowflake,
+              messageId: snowflake,
+              emoji: z.string().min(1).max(128),
+            }),
     },
     async ({ channelId, messageId, emoji }) =>
       safely(async () => {
@@ -268,7 +268,7 @@ export function registerMessageTools(server: McpServer): void {
     'discord_send_typing',
     {
       description: 'Show the typing indicator in a channel.',
-      inputSchema: { channelId: snowflake },
+      inputSchema: z.object({ channelId: snowflake }),
     },
     async ({ channelId }) =>
       safely(async () => {
@@ -283,11 +283,11 @@ export function registerMessageTools(server: McpServer): void {
     'discord_list_reactions',
     {
       description: 'List reactions on a message and the users who added them.',
-      inputSchema: {
-        channelId: snowflake,
-        messageId: snowflake,
-        limit: z.number().int().min(1).max(100).default(25),
-      },
+      inputSchema: z.object({
+              channelId: snowflake,
+              messageId: snowflake,
+              limit: z.number().int().min(1).max(100).default(25),
+            }),
     },
     async ({ channelId, messageId, limit }) =>
       safely(async () => {

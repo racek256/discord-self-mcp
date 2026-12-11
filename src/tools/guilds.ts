@@ -1,5 +1,5 @@
 import type { GuildAuditLogsEntry } from '@discord-selfbot/core';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from 'zod';
 import { getClient, requireAdmin, requireWrites, resolveGuild } from '../discord.js';
 import { serializeAuditEntry, serializeBan, serializeGuild, serializeMember, serializeRole } from '../format.js';
@@ -10,10 +10,10 @@ export function registerGuildTools(server: McpServer): void {
     'discord_list_guilds',
     {
       description: 'List servers the account is a member of.',
-      inputSchema: {
-        query: z.string().optional().describe('Case-insensitive substring of the server name'),
-        limit: z.number().int().min(1).max(200).default(100),
-      },
+      inputSchema: z.object({
+              query: z.string().optional().describe('Case-insensitive substring of the server name'),
+              limit: z.number().int().min(1).max(200).default(100),
+            }),
     },
     async ({ query, limit }) =>
       safely(async () => {
@@ -31,7 +31,7 @@ export function registerGuildTools(server: McpServer): void {
     'discord_guild_info',
     {
       description: 'Server details with channels, roles and emoji summary.',
-      inputSchema: { guildId: snowflake },
+      inputSchema: z.object({ guildId: snowflake }),
     },
     async ({ guildId }) =>
       safely(async () => {
@@ -53,12 +53,12 @@ export function registerGuildTools(server: McpServer): void {
     'discord_edit_guild',
     {
       description: 'Rename the server or change its description. Requires Manage Server.',
-      inputSchema: {
-        guildId: snowflake,
-        name: z.string().min(2).max(100).optional(),
-        description: z.string().max(300).nullable().optional(),
-        reason: z.string().max(512).optional(),
-      },
+      inputSchema: z.object({
+              guildId: snowflake,
+              name: z.string().min(2).max(100).optional(),
+              description: z.string().max(300).nullable().optional(),
+              reason: z.string().max(512).optional(),
+            }),
     },
     async ({ guildId, name, description, reason }) =>
       safely(async () => {
@@ -77,10 +77,10 @@ export function registerGuildTools(server: McpServer): void {
     'discord_leave_guild',
     {
       description: 'Leave a server permanently. Requires confirm: true.',
-      inputSchema: {
-        guildId: snowflake,
-        confirm: z.literal(true).describe('Must be true. Leaving cannot be undone without a new invite.'),
-      },
+      inputSchema: z.object({
+              guildId: snowflake,
+              confirm: z.literal(true).describe('Must be true. Leaving cannot be undone without a new invite.'),
+            }),
     },
     async ({ guildId }) =>
       safely(async () => {
@@ -96,10 +96,10 @@ export function registerGuildTools(server: McpServer): void {
     'discord_list_bans',
     {
       description: 'List banned users. Requires Ban Members.',
-      inputSchema: {
-        guildId: snowflake,
-        limit: z.number().int().min(1).max(1000).default(100),
-      },
+      inputSchema: z.object({
+              guildId: snowflake,
+              limit: z.number().int().min(1).max(1000).default(100),
+            }),
     },
     async ({ guildId, limit }) =>
       safely(async () => {
@@ -113,12 +113,12 @@ export function registerGuildTools(server: McpServer): void {
     'discord_ban_member',
     {
       description: 'Ban a user from a server. Requires Ban Members.',
-      inputSchema: {
-        guildId: snowflake,
-        userId: snowflake,
-        deleteMessageSeconds: z.number().int().min(0).max(604_800).default(0).describe('Delete this many seconds of recent messages'),
-        reason: z.string().max(512).optional(),
-      },
+      inputSchema: z.object({
+              guildId: snowflake,
+              userId: snowflake,
+              deleteMessageSeconds: z.number().int().min(0).max(604_800).default(0).describe('Delete this many seconds of recent messages'),
+              reason: z.string().max(512).optional(),
+            }),
     },
     async ({ guildId, userId, deleteMessageSeconds, reason }) =>
       safely(async () => {
@@ -133,11 +133,11 @@ export function registerGuildTools(server: McpServer): void {
     'discord_unban_member',
     {
       description: 'Remove a ban. Requires Ban Members.',
-      inputSchema: {
-        guildId: snowflake,
-        userId: snowflake,
-        reason: z.string().max(512).optional(),
-      },
+      inputSchema: z.object({
+              guildId: snowflake,
+              userId: snowflake,
+              reason: z.string().max(512).optional(),
+            }),
     },
     async ({ guildId, userId, reason }) =>
       safely(async () => {
@@ -152,16 +152,16 @@ export function registerGuildTools(server: McpServer): void {
     'discord_list_audit_logs',
     {
       description: 'Read recent audit log entries. Requires View Audit Log.',
-      inputSchema: {
-        guildId: snowflake,
-        limit: z.number().int().min(1).max(100).default(25),
-        actionType: z
-          .string()
-          .optional()
-          .describe('Audit log action name, for example MEMBER_ROLE_UPDATE, MESSAGE_DELETE, CHANNEL_CREATE'),
-        userId: snowflake.optional().describe('Only entries by this actor'),
-        before: snowflake.optional(),
-      },
+      inputSchema: z.object({
+              guildId: snowflake,
+              limit: z.number().int().min(1).max(100).default(25),
+              actionType: z
+                .string()
+                .optional()
+                .describe('Audit log action name, for example MEMBER_ROLE_UPDATE, MESSAGE_DELETE, CHANNEL_CREATE'),
+              userId: snowflake.optional().describe('Only entries by this actor'),
+              before: snowflake.optional(),
+            }),
     },
     async ({ guildId, limit, actionType, userId, before }) =>
       safely(async () => {
@@ -181,7 +181,7 @@ export function registerGuildTools(server: McpServer): void {
     'discord_list_emojis',
     {
       description: 'List custom emoji of a server.',
-      inputSchema: { guildId: snowflake, limit: z.number().int().min(1).max(500).default(100) },
+      inputSchema: z.object({ guildId: snowflake, limit: z.number().int().min(1).max(500).default(100) }),
     },
     async ({ guildId, limit }) =>
       safely(async () => {
@@ -201,7 +201,7 @@ export function registerGuildTools(server: McpServer): void {
     'discord_guild_member_me',
     {
       description: 'The account member object in a server: nickname, roles and computed permissions.',
-      inputSchema: { guildId: snowflake },
+      inputSchema: z.object({ guildId: snowflake }),
     },
     async ({ guildId }) =>
       safely(async () => {

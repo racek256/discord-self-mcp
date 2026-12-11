@@ -1,4 +1,4 @@
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from 'zod';
 import { resolveGuild, resolveRole, requireAdmin } from '../discord.js';
 import { serializeRole } from '../format.js';
@@ -9,7 +9,7 @@ export function registerRoleTools(server: McpServer): void {
     'discord_list_roles',
     {
       description: 'List roles of a server with permissions and position.',
-      inputSchema: { guildId: snowflake },
+      inputSchema: z.object({ guildId: snowflake }),
     },
     async ({ guildId }) =>
       safely(async () => {
@@ -23,15 +23,15 @@ export function registerRoleTools(server: McpServer): void {
     'discord_create_role',
     {
       description: 'Create a role. Requires Manage Roles.',
-      inputSchema: {
-        guildId: snowflake,
-        name: z.string().min(1).max(100),
-        color: color.optional(),
-        hoist: z.boolean().default(false).describe('Show members with this role separately in the member list'),
-        mentionable: z.boolean().default(false),
-        permissions: z.array(z.string()).default([]).describe('Permission names, for example SendMessages'),
-        reason: z.string().max(512).optional(),
-      },
+      inputSchema: z.object({
+              guildId: snowflake,
+              name: z.string().min(1).max(100),
+              color: color.optional(),
+              hoist: z.boolean().default(false).describe('Show members with this role separately in the member list'),
+              mentionable: z.boolean().default(false),
+              permissions: z.array(z.string()).default([]).describe('Permission names, for example SendMessages'),
+              reason: z.string().max(512).optional(),
+            }),
     },
     async ({ guildId, name, color: roleColor, hoist, mentionable, permissions, reason }) =>
       safely(async () => {
@@ -53,16 +53,16 @@ export function registerRoleTools(server: McpServer): void {
     'discord_edit_role',
     {
       description: 'Rename a role, change its color, hoist, mentionable flag or permissions. Requires Manage Roles.',
-      inputSchema: {
-        guildId: snowflake,
-        roleId: snowflake,
-        name: z.string().min(1).max(100).optional(),
-        color: color.optional(),
-        hoist: z.boolean().optional(),
-        mentionable: z.boolean().optional(),
-        permissions: z.array(z.string()).optional().describe('Replaces the permission set when provided'),
-        reason: z.string().max(512).optional(),
-      },
+      inputSchema: z.object({
+              guildId: snowflake,
+              roleId: snowflake,
+              name: z.string().min(1).max(100).optional(),
+              color: color.optional(),
+              hoist: z.boolean().optional(),
+              mentionable: z.boolean().optional(),
+              permissions: z.array(z.string()).optional().describe('Replaces the permission set when provided'),
+              reason: z.string().max(512).optional(),
+            }),
     },
     async ({ guildId, roleId, name, color: roleColor, hoist, mentionable, permissions, reason }) =>
       safely(async () => {
@@ -84,12 +84,12 @@ export function registerRoleTools(server: McpServer): void {
     'discord_delete_role',
     {
       description: 'Delete a role. Requires confirm: true and Manage Roles.',
-      inputSchema: {
-        guildId: snowflake,
-        roleId: snowflake,
-        confirm: z.literal(true).describe('Must be true. Deletion cannot be undone.'),
-        reason: z.string().max(512).optional(),
-      },
+      inputSchema: z.object({
+              guildId: snowflake,
+              roleId: snowflake,
+              confirm: z.literal(true).describe('Must be true. Deletion cannot be undone.'),
+              reason: z.string().max(512).optional(),
+            }),
     },
     async ({ guildId, roleId, reason }) =>
       safely(async () => {
@@ -105,11 +105,11 @@ export function registerRoleTools(server: McpServer): void {
     'discord_set_role_position',
     {
       description: 'Move a role to a position. Requires Manage Roles.',
-      inputSchema: {
-        guildId: snowflake,
-        roleId: snowflake,
-        position: z.number().int().min(0).max(1000),
-      },
+      inputSchema: z.object({
+              guildId: snowflake,
+              roleId: snowflake,
+              position: z.number().int().min(0).max(1000),
+            }),
     },
     async ({ guildId, roleId, position }) =>
       safely(async () => {
@@ -124,7 +124,7 @@ export function registerRoleTools(server: McpServer): void {
     'discord_list_role_members',
     {
       description: 'List member ids that have a role.',
-      inputSchema: { guildId: snowflake, roleId: snowflake },
+      inputSchema: z.object({ guildId: snowflake, roleId: snowflake }),
     },
     async ({ guildId, roleId }) =>
       safely(async () => {

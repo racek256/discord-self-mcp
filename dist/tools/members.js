@@ -6,12 +6,12 @@ const MAX_TIMEOUT_MINUTES = 28 * 24 * 60;
 export function registerMemberTools(server) {
     server.registerTool('discord_list_members', {
         description: 'List or search members of a server. Large servers need query or after paging.',
-        inputSchema: {
+        inputSchema: z.object({
             guildId: snowflake,
             limit: z.number().int().min(1).max(1000).default(50),
             query: z.string().optional().describe('Match username or nickname'),
             after: snowflake.optional().describe('Return members after this user id'),
-        },
+        }),
     }, async ({ guildId, limit, query, after }) => safely(async () => {
         const guild = await resolveGuild(guildId);
         const options = { limit };
@@ -27,16 +27,16 @@ export function registerMemberTools(server) {
     }));
     server.registerTool('discord_get_member', {
         description: 'Get one member of a server, including roles and computed permissions.',
-        inputSchema: { guildId: snowflake, userId: snowflake },
+        inputSchema: z.object({ guildId: snowflake, userId: snowflake }),
     }, async ({ guildId, userId }) => safely(async () => serializeMember(await resolveMember(guildId, userId))));
     server.registerTool('discord_add_role', {
         description: 'Add one or more roles to a member. Requires Manage Roles and a role below the account highest role.',
-        inputSchema: {
+        inputSchema: z.object({
             guildId: snowflake,
             userId: snowflake,
             roleIds: z.array(snowflake).min(1).max(20),
             reason: z.string().max(512).optional(),
-        },
+        }),
     }, async ({ guildId, userId, roleIds, reason }) => safely(async () => {
         requireAdmin();
         const member = await resolveMember(guildId, userId);
@@ -45,12 +45,12 @@ export function registerMemberTools(server) {
     }));
     server.registerTool('discord_remove_role', {
         description: 'Remove one or more roles from a member. Requires Manage Roles.',
-        inputSchema: {
+        inputSchema: z.object({
             guildId: snowflake,
             userId: snowflake,
             roleIds: z.array(snowflake).min(1).max(20),
             reason: z.string().max(512).optional(),
-        },
+        }),
     }, async ({ guildId, userId, roleIds, reason }) => safely(async () => {
         requireAdmin();
         const member = await resolveMember(guildId, userId);
@@ -59,12 +59,12 @@ export function registerMemberTools(server) {
     }));
     server.registerTool('discord_set_roles', {
         description: 'Replace all roles of a member. Requires Manage Roles.',
-        inputSchema: {
+        inputSchema: z.object({
             guildId: snowflake,
             userId: snowflake,
             roleIds: z.array(snowflake).max(50).describe('Full role set; use [] to remove every role'),
             reason: z.string().max(512).optional(),
-        },
+        }),
     }, async ({ guildId, userId, roleIds, reason }) => safely(async () => {
         requireAdmin();
         const member = await resolveMember(guildId, userId);
@@ -73,12 +73,12 @@ export function registerMemberTools(server) {
     }));
     server.registerTool('discord_set_nickname', {
         description: 'Change a member nickname, or clear it with null. Requires Manage Nicknames.',
-        inputSchema: {
+        inputSchema: z.object({
             guildId: snowflake,
             userId: snowflake,
             nickname: z.string().max(32).nullable(),
             reason: z.string().max(512).optional(),
-        },
+        }),
     }, async ({ guildId, userId, nickname, reason }) => safely(async () => {
         requireWrites();
         const member = await resolveMember(guildId, userId);
@@ -87,12 +87,12 @@ export function registerMemberTools(server) {
     }));
     server.registerTool('discord_timeout_member', {
         description: 'Put a member in timeout. Requires Moderate Members. Maximum 28 days.',
-        inputSchema: {
+        inputSchema: z.object({
             guildId: snowflake,
             userId: snowflake,
             minutes: z.number().int().min(1).max(MAX_TIMEOUT_MINUTES).describe('Timeout length in minutes'),
             reason: z.string().max(512).optional(),
-        },
+        }),
     }, async ({ guildId, userId, minutes, reason }) => safely(async () => {
         requireAdmin();
         if (minutes > MAX_TIMEOUT_MINUTES)
@@ -103,11 +103,11 @@ export function registerMemberTools(server) {
     }));
     server.registerTool('discord_remove_timeout', {
         description: 'Remove a member timeout.',
-        inputSchema: {
+        inputSchema: z.object({
             guildId: snowflake,
             userId: snowflake,
             reason: z.string().max(512).optional(),
-        },
+        }),
     }, async ({ guildId, userId, reason }) => safely(async () => {
         requireAdmin();
         const member = await resolveMember(guildId, userId);
@@ -116,11 +116,11 @@ export function registerMemberTools(server) {
     }));
     server.registerTool('discord_kick_member', {
         description: 'Kick a member from the server. Requires Kick Members.',
-        inputSchema: {
+        inputSchema: z.object({
             guildId: snowflake,
             userId: snowflake,
             reason: z.string().max(512).optional(),
-        },
+        }),
     }, async ({ guildId, userId, reason }) => safely(async () => {
         requireAdmin();
         const member = await resolveMember(guildId, userId);
@@ -129,12 +129,12 @@ export function registerMemberTools(server) {
     }));
     server.registerTool('discord_move_member', {
         description: 'Move a member to another voice channel, or disconnect them with channelId null. Requires Move Members.',
-        inputSchema: {
+        inputSchema: z.object({
             guildId: snowflake,
             userId: snowflake,
             channelId: snowflake.nullable(),
             reason: z.string().max(512).optional(),
-        },
+        }),
     }, async ({ guildId, userId, channelId, reason }) => safely(async () => {
         requireAdmin();
         const member = await resolveMember(guildId, userId);
@@ -144,12 +144,12 @@ export function registerMemberTools(server) {
     }));
     server.registerTool('discord_set_server_mute', {
         description: 'Server mute or unmute a member in voice. Requires Mute Members.',
-        inputSchema: {
+        inputSchema: z.object({
             guildId: snowflake,
             userId: snowflake,
             mute: z.boolean(),
             reason: z.string().max(512).optional(),
-        },
+        }),
     }, async ({ guildId, userId, mute, reason }) => safely(async () => {
         requireAdmin();
         const member = await resolveMember(guildId, userId);
@@ -159,12 +159,12 @@ export function registerMemberTools(server) {
     }));
     server.registerTool('discord_set_server_deaf', {
         description: 'Server deafen or undeafen a member in voice. Requires Deafen Members.',
-        inputSchema: {
+        inputSchema: z.object({
             guildId: snowflake,
             userId: snowflake,
             deaf: z.boolean(),
             reason: z.string().max(512).optional(),
-        },
+        }),
     }, async ({ guildId, userId, deaf, reason }) => safely(async () => {
         requireAdmin();
         const member = await resolveMember(guildId, userId);
@@ -174,11 +174,11 @@ export function registerMemberTools(server) {
     }));
     server.registerTool('discord_disconnect_member', {
         description: 'Disconnect a member from voice. Requires Move Members.',
-        inputSchema: {
+        inputSchema: z.object({
             guildId: snowflake,
             userId: snowflake,
             reason: z.string().max(512).optional(),
-        },
+        }),
     }, async ({ guildId, userId, reason }) => safely(async () => {
         requireAdmin();
         const member = await resolveMember(guildId, userId);
@@ -188,12 +188,12 @@ export function registerMemberTools(server) {
     }));
     server.registerTool('discord_prune_members', {
         description: 'Preview or run a member prune by inactivity. Members with roles are never pruned by Discord.',
-        inputSchema: {
+        inputSchema: z.object({
             guildId: snowflake,
             days: z.number().int().min(1).max(30).default(7),
             dryRun: z.boolean().default(true),
             reason: z.string().max(512).optional(),
-        },
+        }),
     }, async ({ guildId, days, dryRun, reason }) => safely(async () => {
         requireAdmin();
         const guild = await resolveGuild(guildId);

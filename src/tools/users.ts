@@ -1,4 +1,4 @@
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from "@modelcontextprotocol/server";
 import { getClient } from '../discord.js';
 import { serializeUser } from '../format.js';
 import { snowflake, safely } from '../util.js';
@@ -9,7 +9,7 @@ export function registerUserTools(server: McpServer): void {
     'discord_get_user',
     {
       description: 'Look up a user by id.',
-      inputSchema: { userId: snowflake },
+      inputSchema: z.object({ userId: snowflake }),
     },
     async ({ userId }) =>
       safely(async () => {
@@ -27,7 +27,7 @@ export function registerUserTools(server: McpServer): void {
     'discord_user_profile',
     {
       description: 'Fetch a user profile (bio, pronouns, mutual servers) as returned by Discord.',
-      inputSchema: { userId: snowflake },
+      inputSchema: z.object({ userId: snowflake }),
     },
     async ({ userId }) =>
       safely(async () => {

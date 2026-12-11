@@ -5,10 +5,10 @@ import { snowflake, safely } from '../util.js';
 export function registerGuildTools(server) {
     server.registerTool('discord_list_guilds', {
         description: 'List servers the account is a member of.',
-        inputSchema: {
+        inputSchema: z.object({
             query: z.string().optional().describe('Case-insensitive substring of the server name'),
             limit: z.number().int().min(1).max(200).default(100),
-        },
+        }),
     }, async ({ query, limit }) => safely(async () => {
         const client = await getClient();
         const needle = query?.toLowerCase();
@@ -20,7 +20,7 @@ export function registerGuildTools(server) {
     }));
     server.registerTool('discord_guild_info', {
         description: 'Server details with channels, roles and emoji summary.',
-        inputSchema: { guildId: snowflake },
+        inputSchema: z.object({ guildId: snowflake }),
     }, async ({ guildId }) => safely(async () => {
         const guild = await resolveGuild(guildId);
         return {
@@ -36,12 +36,12 @@ export function registerGuildTools(server) {
     }));
     server.registerTool('discord_edit_guild', {
         description: 'Rename the server or change its description. Requires Manage Server.',
-        inputSchema: {
+        inputSchema: z.object({
             guildId: snowflake,
             name: z.string().min(2).max(100).optional(),
             description: z.string().max(300).nullable().optional(),
             reason: z.string().max(512).optional(),
-        },
+        }),
     }, async ({ guildId, name, description, reason }) => safely(async () => {
         requireAdmin();
         const guild = await resolveGuild(guildId);
@@ -57,10 +57,10 @@ export function registerGuildTools(server) {
     }));
     server.registerTool('discord_leave_guild', {
         description: 'Leave a server permanently. Requires confirm: true.',
-        inputSchema: {
+        inputSchema: z.object({
             guildId: snowflake,
             confirm: z.literal(true).describe('Must be true. Leaving cannot be undone without a new invite.'),
-        },
+        }),
     }, async ({ guildId }) => safely(async () => {
         requireAdmin();
         const guild = await resolveGuild(guildId);
@@ -70,10 +70,10 @@ export function registerGuildTools(server) {
     }));
     server.registerTool('discord_list_bans', {
         description: 'List banned users. Requires Ban Members.',
-        inputSchema: {
+        inputSchema: z.object({
             guildId: snowflake,
             limit: z.number().int().min(1).max(1000).default(100),
-        },
+        }),
     }, async ({ guildId, limit }) => safely(async () => {
         const guild = await resolveGuild(guildId);
         const bans = await guild.bans.fetch({ limit });
@@ -81,12 +81,12 @@ export function registerGuildTools(server) {
     }));
     server.registerTool('discord_ban_member', {
         description: 'Ban a user from a server. Requires Ban Members.',
-        inputSchema: {
+        inputSchema: z.object({
             guildId: snowflake,
             userId: snowflake,
             deleteMessageSeconds: z.number().int().min(0).max(604_800).default(0).describe('Delete this many seconds of recent messages'),
             reason: z.string().max(512).optional(),
-        },
+        }),
     }, async ({ guildId, userId, deleteMessageSeconds, reason }) => safely(async () => {
         requireAdmin();
         const guild = await resolveGuild(guildId);
@@ -95,11 +95,11 @@ export function registerGuildTools(server) {
     }));
     server.registerTool('discord_unban_member', {
         description: 'Remove a ban. Requires Ban Members.',
-        inputSchema: {
+        inputSchema: z.object({
             guildId: snowflake,
             userId: snowflake,
             reason: z.string().max(512).optional(),
-        },
+        }),
     }, async ({ guildId, userId, reason }) => safely(async () => {
         requireAdmin();
         const guild = await resolveGuild(guildId);
@@ -108,7 +108,7 @@ export function registerGuildTools(server) {
     }));
     server.registerTool('discord_list_audit_logs', {
         description: 'Read recent audit log entries. Requires View Audit Log.',
-        inputSchema: {
+        inputSchema: z.object({
             guildId: snowflake,
             limit: z.number().int().min(1).max(100).default(25),
             actionType: z
@@ -117,7 +117,7 @@ export function registerGuildTools(server) {
                 .describe('Audit log action name, for example MEMBER_ROLE_UPDATE, MESSAGE_DELETE, CHANNEL_CREATE'),
             userId: snowflake.optional().describe('Only entries by this actor'),
             before: snowflake.optional(),
-        },
+        }),
     }, async ({ guildId, limit, actionType, userId, before }) => safely(async () => {
         const guild = await resolveGuild(guildId);
         const logs = await guild.fetchAuditLogs({
@@ -131,7 +131,7 @@ export function registerGuildTools(server) {
     }));
     server.registerTool('discord_list_emojis', {
         description: 'List custom emoji of a server.',
-        inputSchema: { guildId: snowflake, limit: z.number().int().min(1).max(500).default(100) },
+        inputSchema: z.object({ guildId: snowflake, limit: z.number().int().min(1).max(500).default(100) }),
     }, async ({ guildId, limit }) => safely(async () => {
         const guild = await resolveGuild(guildId);
         const emojis = guild.emojis.cache.first(limit).map((emoji) => ({
@@ -145,7 +145,7 @@ export function registerGuildTools(server) {
     }));
     server.registerTool('discord_guild_member_me', {
         description: 'The account member object in a server: nickname, roles and computed permissions.',
-        inputSchema: { guildId: snowflake },
+        inputSchema: z.object({ guildId: snowflake }),
     }, async ({ guildId }) => safely(async () => {
         const guild = await resolveGuild(guildId);
         const me = guild.members.me ?? (await guild.members.fetchMe());

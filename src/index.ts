@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { McpServer } from "@modelcontextprotocol/server";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { assertConfig, config } from './config.js';
 import { shutdown, tokenPresent } from './discord.js';
 import { registerAccountTools } from './tools/account.js';
@@ -17,14 +17,7 @@ import { registerUserTools } from './tools/users.js';
 
 const VERSION = '0.1.0';
 
-async function main(): Promise<void> {
-  assertConfig();
-
-  if (!tokenPresent()) {
-    console.error('discord-self-mcp: DISCORD_TOKEN is not set. Add it to the MCP server "environment" block.');
-    process.exit(1);
-  }
-
+function buildServer(): McpServer {
   const server = new McpServer({ name: 'discord-self-mcp', version: VERSION });
 
   registerAccountTools(server);
@@ -39,11 +32,25 @@ async function main(): Promise<void> {
   registerDmTools(server);
   registerUserTools(server);
 
-  await server.connect(new StdioServerTransport());
+  return server;
+}
+
+async function main(): Promise<void> {
+  assertConfig();
+
+  if (!tokenPresent()) {
+    console.error('discord-self-mcp: DISCORD_TOKEN is not set. Add it to the MCP server "environment" block.');
+    process.exit(1);
+  }
+
+  // serveStdio pins one factory-built instance per connection and serves both
+  // protocol eras from it: 2026-07-28 via server/discover (modern) and
+  // 2025-era via initialize (legacy, the default 'serve' mode).
+  const handle = serveStdio(() => buildServer());
 
   const stop = (): void => {
     shutdown();
-    process.exit(0);
+    void handle.close().finally(() => process.exit(0));
   };
   process.on('SIGINT', stop);
   process.on('SIGTERM', stop);

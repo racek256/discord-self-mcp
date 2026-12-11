@@ -1,4 +1,4 @@
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from 'zod';
 import { requireWrites, resolveChannel } from '../discord.js';
 import { serializeThread } from '../format.js';
@@ -11,11 +11,11 @@ export function registerThreadTools(server: McpServer): void {
     'discord_list_threads',
     {
       description: 'List active or archived threads of a channel.',
-      inputSchema: {
-        channelId: snowflake,
-        archived: z.boolean().default(false),
-        limit: z.number().int().min(1).max(100).default(50),
-      },
+      inputSchema: z.object({
+              channelId: snowflake,
+              archived: z.boolean().default(false),
+              limit: z.number().int().min(1).max(100).default(50),
+            }),
     },
     async ({ channelId, archived, limit }) =>
       safely(async () => {
@@ -33,17 +33,17 @@ export function registerThreadTools(server: McpServer): void {
     'discord_create_thread',
     {
       description: 'Create a public or private thread in a text channel. Requires Create Public Threads or Create Private Threads.',
-      inputSchema: {
-        channelId: snowflake,
-        name: z.string().min(1).max(100),
-        private: z.boolean().default(false),
-        autoArchiveMinutes: z
-          .union([z.literal(60), z.literal(1440), z.literal(4320), z.literal(10080)])
-          .default(1440)
-          .describe('Thread auto archive duration'),
-        messageId: snowflake.optional().describe('Start the thread from this message'),
-        reason: z.string().max(512).optional(),
-      },
+      inputSchema: z.object({
+              channelId: snowflake,
+              name: z.string().min(1).max(100),
+              private: z.boolean().default(false),
+              autoArchiveMinutes: z
+                .union([z.literal(60), z.literal(1440), z.literal(4320), z.literal(10080)])
+                .default(1440)
+                .describe('Thread auto archive duration'),
+              messageId: snowflake.optional().describe('Start the thread from this message'),
+              reason: z.string().max(512).optional(),
+            }),
     },
     async ({ channelId, name, private: isPrivate, autoArchiveMinutes, messageId, reason }) =>
       safely(async () => {
@@ -68,7 +68,7 @@ export function registerThreadTools(server: McpServer): void {
     'discord_join_thread',
     {
       description: 'Join a thread.',
-      inputSchema: { threadId: snowflake },
+      inputSchema: z.object({ threadId: snowflake }),
     },
     async ({ threadId }) =>
       safely(async () => {
@@ -84,7 +84,7 @@ export function registerThreadTools(server: McpServer): void {
     'discord_leave_thread',
     {
       description: 'Leave a thread.',
-      inputSchema: { threadId: snowflake },
+      inputSchema: z.object({ threadId: snowflake }),
     },
     async ({ threadId }) =>
       safely(async () => {
@@ -100,12 +100,12 @@ export function registerThreadTools(server: McpServer): void {
     'discord_archive_thread',
     {
       description: 'Archive or unarchive a thread. Requires Manage Threads.',
-      inputSchema: {
-        threadId: snowflake,
-        archived: z.boolean().default(true),
-        locked: z.boolean().optional().describe('Also lock or unlock the thread'),
-        reason: z.string().max(512).optional(),
-      },
+      inputSchema: z.object({
+              threadId: snowflake,
+              archived: z.boolean().default(true),
+              locked: z.boolean().optional().describe('Also lock or unlock the thread'),
+              reason: z.string().max(512).optional(),
+            }),
     },
     async ({ threadId, archived, locked, reason }) =>
       safely(async () => {

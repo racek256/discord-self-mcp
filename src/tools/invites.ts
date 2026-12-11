@@ -1,4 +1,4 @@
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from 'zod';
 import { getClient, requireAdmin, requireWrites, resolveChannel, resolveGuild } from '../discord.js';
 import { serializeInvite } from '../format.js';
@@ -9,7 +9,7 @@ export function registerInviteTools(server: McpServer): void {
     'discord_list_guild_invites',
     {
       description: 'List active invites of a server. Requires Manage Server.',
-      inputSchema: { guildId: snowflake },
+      inputSchema: z.object({ guildId: snowflake }),
     },
     async ({ guildId }) =>
       safely(async () => {
@@ -23,14 +23,14 @@ export function registerInviteTools(server: McpServer): void {
     'discord_create_invite',
     {
       description: 'Create an invite for a channel. Requires Create Invite.',
-      inputSchema: {
-        channelId: snowflake,
-        maxAgeSeconds: z.number().int().min(0).max(604_800).default(86_400).describe('0 for never'),
-        maxUses: z.number().int().min(0).max(100).default(0).describe('0 for unlimited'),
-        temporary: z.boolean().default(false).describe('Kick users who never got a role'),
-        unique: z.boolean().default(false),
-        reason: z.string().max(512).optional(),
-      },
+      inputSchema: z.object({
+              channelId: snowflake,
+              maxAgeSeconds: z.number().int().min(0).max(604_800).default(86_400).describe('0 for never'),
+              maxUses: z.number().int().min(0).max(100).default(0).describe('0 for unlimited'),
+              temporary: z.boolean().default(false).describe('Kick users who never got a role'),
+              unique: z.boolean().default(false),
+              reason: z.string().max(512).optional(),
+            }),
     },
     async ({ channelId, maxAgeSeconds, maxUses, temporary, unique, reason }) =>
       safely(async () => {
@@ -52,10 +52,10 @@ export function registerInviteTools(server: McpServer): void {
     'discord_delete_invite',
     {
       description: 'Revoke an invite by code. Requires Manage Server.',
-      inputSchema: {
-        guildId: snowflake,
-        code: z.string().min(2).max(64).describe('Invite code or trailing part of an invite URL'),
-      },
+      inputSchema: z.object({
+              guildId: snowflake,
+              code: z.string().min(2).max(64).describe('Invite code or trailing part of an invite URL'),
+            }),
     },
     async ({ guildId, code }) =>
       safely(async () => {
@@ -74,10 +74,10 @@ export function registerInviteTools(server: McpServer): void {
     {
       description:
         'Join a server with an invite code. Requires confirm: true; the account stays joined until it leaves.',
-      inputSchema: {
-        code: z.string().min(2).max(64).describe('Invite code or full URL'),
-        confirm: z.literal(true),
-      },
+      inputSchema: z.object({
+              code: z.string().min(2).max(64).describe('Invite code or full URL'),
+              confirm: z.literal(true),
+            }),
     },
     async ({ code }) =>
       safely(async () => {

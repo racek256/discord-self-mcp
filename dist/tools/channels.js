@@ -14,12 +14,12 @@ const channelTypes = [
 export function registerChannelTools(server) {
     server.registerTool('discord_list_channels', {
         description: 'List channels of a server, filtered by name or type.',
-        inputSchema: {
+        inputSchema: z.object({
             guildId: snowflake,
             query: z.string().optional().describe('Case-insensitive substring of the channel name'),
             type: z.enum(channelTypes).optional(),
             limit: z.number().int().min(1).max(500).default(200),
-        },
+        }),
     }, async ({ guildId, query, type, limit }) => safely(async () => {
         const guild = await resolveGuild(guildId);
         const needle = query?.toLowerCase();
@@ -38,14 +38,14 @@ export function registerChannelTools(server) {
     }));
     server.registerTool('discord_channel_info', {
         description: 'Details of a channel, thread or DM by id.',
-        inputSchema: { channelId: snowflake },
+        inputSchema: z.object({ channelId: snowflake }),
     }, async ({ channelId }) => safely(async () => {
         const channel = await resolveChannel(channelId);
         return serializeChannel(channel);
     }));
     server.registerTool('discord_create_channel', {
         description: 'Create a channel or category. Requires Manage Channels.',
-        inputSchema: {
+        inputSchema: z.object({
             guildId: snowflake,
             name: z.string().min(1).max(100),
             type: z.enum(channelTypes).default('GUILD_TEXT'),
@@ -55,7 +55,7 @@ export function registerChannelTools(server) {
             slowmodeSeconds: z.number().int().min(0).max(21_600).optional(),
             position: z.number().int().min(0).optional(),
             reason: z.string().max(512).optional(),
-        },
+        }),
     }, async ({ guildId, name, type, parentId, topic, nsfw, slowmodeSeconds, position, reason }) => safely(async () => {
         requireAdmin();
         const guild = await resolveGuild(guildId);
@@ -77,7 +77,7 @@ export function registerChannelTools(server) {
     }));
     server.registerTool('discord_edit_channel', {
         description: 'Rename a channel, change its topic, slowmode, NSFW flag, category or position.',
-        inputSchema: {
+        inputSchema: z.object({
             guildId: snowflake,
             channelId: snowflake,
             name: z.string().min(1).max(100).optional(),
@@ -87,7 +87,7 @@ export function registerChannelTools(server) {
             parentId: snowflake.nullable().optional().describe('Move to this category, null to remove'),
             position: z.number().int().min(0).optional(),
             reason: z.string().max(512).optional(),
-        },
+        }),
     }, async ({ guildId, channelId, name, topic, nsfw, slowmodeSeconds, parentId, position, reason }) => safely(async () => {
         requireAdmin();
         const guild = await resolveGuild(guildId);
@@ -111,12 +111,12 @@ export function registerChannelTools(server) {
     }));
     server.registerTool('discord_delete_channel', {
         description: 'Delete a channel or category. Requires confirm: true.',
-        inputSchema: {
+        inputSchema: z.object({
             guildId: snowflake,
             channelId: snowflake,
             confirm: z.literal(true).describe('Must be true. Deletion cannot be undone.'),
             reason: z.string().max(512).optional(),
-        },
+        }),
     }, async ({ guildId, channelId, reason }) => safely(async () => {
         requireAdmin();
         const guild = await resolveGuild(guildId);
@@ -126,11 +126,11 @@ export function registerChannelTools(server) {
     }));
     server.registerTool('discord_set_channel_position', {
         description: 'Move a channel to a position inside its category.',
-        inputSchema: {
+        inputSchema: z.object({
             guildId: snowflake,
             channelId: snowflake,
             position: z.number().int().min(0).max(500),
-        },
+        }),
     }, async ({ guildId, channelId, position }) => safely(async () => {
         requireAdmin();
         const guild = await resolveGuild(guildId);
@@ -139,7 +139,7 @@ export function registerChannelTools(server) {
     }));
     server.registerTool('discord_list_permission_overwrites', {
         description: 'List role and member permission overwrites of a guild channel.',
-        inputSchema: { guildId: snowflake, channelId: snowflake },
+        inputSchema: z.object({ guildId: snowflake, channelId: snowflake }),
     }, async ({ guildId, channelId }) => safely(async () => {
         await resolveGuild(guildId);
         const channel = await resolveChannel(channelId);
@@ -152,7 +152,7 @@ export function registerChannelTools(server) {
     }));
     server.registerTool('discord_edit_permission_overwrite', {
         description: 'Allow or deny permissions for a role or member on one channel.',
-        inputSchema: {
+        inputSchema: z.object({
             guildId: snowflake,
             channelId: snowflake,
             targetType: z.enum(['role', 'member']),
@@ -160,7 +160,7 @@ export function registerChannelTools(server) {
             allow: z.array(z.string()).default([]).describe('Permission names to allow, for example ViewChannel'),
             deny: z.array(z.string()).default([]).describe('Permission names to deny'),
             reason: z.string().max(512).optional(),
-        },
+        }),
     }, async ({ guildId, channelId, targetType, targetId, allow, deny, reason }) => safely(async () => {
         requireAdmin();
         await resolveGuild(guildId);
@@ -173,12 +173,12 @@ export function registerChannelTools(server) {
     }));
     server.registerTool('discord_delete_permission_overwrite', {
         description: 'Remove the permission overwrite for a role or member on one channel.',
-        inputSchema: {
+        inputSchema: z.object({
             guildId: snowflake,
             channelId: snowflake,
             targetId: snowflake,
             reason: z.string().max(512).optional(),
-        },
+        }),
     }, async ({ guildId, channelId, targetId, reason }) => safely(async () => {
         requireAdmin();
         await resolveGuild(guildId);

@@ -1,4 +1,4 @@
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from 'zod';
 import { DM_TYPES, getClient } from '../discord.js';
 import { serializeChannel } from '../format.js';
@@ -9,10 +9,10 @@ export function registerDmTools(server: McpServer): void {
     'discord_list_dms',
     {
       description: 'List existing DM and group DM channels. Only these channels can be messaged by the account.',
-      inputSchema: {
-        limit: z.number().int().min(1).max(200).default(50),
-        query: z.string().optional().describe('Match recipient username or channel name'),
-      },
+      inputSchema: z.object({
+              limit: z.number().int().min(1).max(200).default(50),
+              query: z.string().optional().describe('Match recipient username or channel name'),
+            }),
     },
     async ({ limit, query }) =>
       safely(async () => {
